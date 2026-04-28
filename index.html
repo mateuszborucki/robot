@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang=en>
+
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport
+        content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name=theme-color content=#0f172a>
+    <title>Robot</title>
+    <style>
+        *,
+        ::before,
+        ::after {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0
+        }
+
+        body {
+            font: 600 16px system-ui, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
+        }
+
+        h1 {
+            margin: 1rem 0 .3rem;
+            font-size: 1rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #94a3b8
+        }
+
+        p {
+            margin: 0;
+            font-size: .85rem;
+            color: #64748b
+        }
+
+        b {
+            display: inline-block;
+            padding: .15rem .6rem;
+            border-radius: 999px;
+            background: #1e293b;
+            color: #e2e8f0;
+            font-weight: 600
+        }
+
+        .p {
+            width: min(92vw, 420px);
+            aspect-ratio: 1;
+            margin: 0 auto 2rem;
+            display: grid;
+            grid-template: repeat(3, 1fr)/repeat(3, 1fr);
+            gap: .75rem
+        }
+
+        button {
+            border: 0;
+            border-radius: 1.25rem;
+            background: #1e293b;
+            color: #e2e8f0;
+            font: 700 clamp(1.75rem, 8vw, 2.75rem)/1 system-ui;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 6px 0 #0b1220, 0 10px 20px #0006;
+            transition: transform .05s, box-shadow .05s, background .15s
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0b1220, 0 4px 10px #0006;
+            background: #334155
+        }
+
+        .u {
+            grid-area: 1/2
+        }
+
+        .l {
+            grid-area: 2/1
+        }
+
+        .s {
+            grid-area: 2/2;
+            background: #b91c1c;
+            box-shadow: 0 6px 0 #450a0a, 0 10px 20px #0006
+        }
+
+        .r {
+            grid-area: 2/3
+        }
+
+        .d {
+            grid-area: 3/2
+        }
+
+        .s:active {
+            background: #dc2626;
+            box-shadow: 0 2px 0 #450a0a, 0 4px 10px #0006
+        }
+    </style>
+</head>
+<body>
+    <header style="text-align:center">
+        <h1>Robot Controller</h1>
+        <p>Last: <b id=a>idle</b></p>
+    </header>
+    <div class=p>
+        <button class=u data-c=forward>▲</button>
+        <button class=l data-c=left>◀</button>
+        <button class=s data-c=stop>■</button>
+        <button class=r data-c=right>▶</button>
+        <button class=d data-c=back>▼</button>
+    </div>
+    <script>
+        // TODO: send(cmd) hits /cmd?c=<forward|back|left|right|stop> — change path/method to match firmware
+        let a = document.getElementById('a')
+        function send(c) { a.textContent = c; fetch('/cmd?c=' + c).catch(() => { }) }
+        for (let b of document.querySelectorAll('button')) {
+            let c = b.dataset.c
+            if (c == 'stop') { b.onpointerdown = e => { e.preventDefault(); send('stop') }; continue }
+            let s = e => { e.preventDefault(); send('stop') }
+            b.onpointerdown = e => { e.preventDefault(); send(c) }
+            b.onpointerup = s; b.onpointercancel = s; b.onpointerleave = s
+        }
+    </script>
+</body>
