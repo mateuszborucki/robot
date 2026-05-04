@@ -125,12 +125,19 @@
         <button class=l data-c=left>◀</button>
         <button class=s data-c=stop>■</button>
         <button class=r data-c=right>▶</button>
-        <button class=d data-c=back>▼</button>
+        <button class=d data-c=reverse>▼</button>
     </div>
     <script>
-        // TODO: send(cmd) hits /cmd?c=<forward|back|left|right|stop> — change path/method to match firmware
+        const API = 'http://213.72.115.1/api/motor'
         let a = document.getElementById('a')
-        function send(c) { a.textContent = c; fetch('/cmd?c=' + c).catch(() => { }) }
+        function send(c) {
+            a.textContent = c
+            fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: c }),
+            }).catch(() => { })
+        }
         for (let b of document.querySelectorAll('button')) {
             let c = b.dataset.c
             if (c == 'stop') { b.onpointerdown = e => { e.preventDefault(); send('stop') }; continue }
